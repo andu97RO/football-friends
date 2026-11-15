@@ -149,6 +149,10 @@ the deployed URL.
 
 # Native Deployment (EAS)
 
+For the owner's click-by-click list of accounts, keys and store forms, see
+[NATIVE_RELEASE_CHECKLIST.md](NATIVE_RELEASE_CHECKLIST.md). This section is the
+shorter reference.
+
 The phone apps are built in the cloud with EAS (Expo Application Services). No
 Mac or Android Studio is needed. Do the steps **in this order**: some values
 from later steps (Team ID, signing fingerprints) go back into files from earlier
@@ -337,7 +341,7 @@ Google Play (Play Console):
 - Screenshots (phone), a 512×512 icon (`assets/icon.png` scaled down), a 1024×500 feature graphic
 - **Data safety**: same data as above, encrypted in transit, users can request deletion
 - **Account deletion URL**: `https://football-friends-seven.vercel.app/privacy.html` (section 7)
-- Content rating questionnaire, target audience 13+, no ads
+- Content rating questionnaire, target audience 16+ (as in the privacy policy), no ads
 
 ## After launch
 
