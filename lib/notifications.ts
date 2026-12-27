@@ -3,9 +3,24 @@
  * Handles registration, permissions, and notification handling
  */
 import * as Notifications from "expo-notifications";
+import { AndroidImportance } from "expo-notifications";
+import Constants from "expo-constants";
 import * as Device from "expo-device";
 import { Platform } from "react-native";
 import { supabase } from "./supabase";
+
+// Android 13+ must have a notification channel before the OS can show
+// the permission dialog and before requesting a native/Expo push token.
+async function ensureAndroidNotificationChannelAsync(): Promise<void> {
+  if (Platform.OS !== "android") return;
+
+  await Notifications.setNotificationChannelAsync("default", {
+    name: "default",
+    importance: AndroidImportance.MAX,
+    vibrationPattern: [0, 250, 250, 250],
+    lightColor: "#10b981",
+  });
+}
 
 /**
  * Requests notification permissions (if needed).
@@ -15,6 +30,7 @@ export async function ensureNotificationPermissionsAsync(): Promise<boolean> {
   // Web doesn't support Expo notifications in the same way as native
   if (Platform.OS === "web") return false;
 
+  await ensureAndroidNotificationChannelAsync();
   const { status: existingStatus } = await Notifications.getPermissionsAsync();
   if (existingStatus === "granted") return true;
 
@@ -42,15 +58,6 @@ export async function scheduleLocalTestNotificationAsync(options?: {
     const granted = await ensureNotificationPermissionsAsync();
     if (!granted)
       return { success: false, error: "Notification permissions not granted." };
-
-    if (Platform.OS === "android") {
-      await Notifications.setNotificationChannelAsync("default", {
-        name: "default",
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: "#10b981",
-      });
-    }
 
     const seconds = options?.secondsFromNow ?? 2;
     await Notifications.scheduleNotificationAsync({
@@ -104,14 +111,7 @@ export async function registerForPushNotificationsAsync(
       "Push notifications require a physical device. Local notifications will still work."
     );
     // Set up Android notification channel even on simulator for local notifications
-    if (Platform.OS === "android") {
-      await Notifications.setNotificationChannelAsync("default", {
-        name: "default",
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: "#10b981",
-      });
-    }
+    await ensureAndroidNotificationChannelAsync();
     return null;
   }
 
@@ -128,10 +128,14 @@ export async function registerForPushNotificationsAsync(
       return null;
     }
 
-    // Get the Expo push token
-    // For Expo Go (development), projectId is optional and will use experienceId from app.json
-    // For production builds, EAS will automatically provide the projectId
-    const tokenData = await Notifications.getExpoPushTokenAsync();
+    // The EAS project ID ties the token to this app on Expo's push service.
+    // `eas init` writes it to app.json (expo.extra.eas.projectId).
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+    if (!projectId) {
+      console.error("Push notifications need an EAS project ID. Run `eas init` and rebuild.");
+      return null;
+    }
+    const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
     const token = tokenData.data;
 
     // Save token to database
@@ -143,16 +147,6 @@ export async function registerForPushNotificationsAsync(
     if (error) {
       console.error("Error saving push token:", error);
       return null;
-    }
-
-    // Configure Android notification channel
-    if (Platform.OS === "android") {
-      await Notifications.setNotificationChannelAsync("default", {
-        name: "default",
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: "#10b981", // Brand green color
-      });
     }
 
     return token;
