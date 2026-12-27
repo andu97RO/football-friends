@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:android-config": "node tests/android-app-links.mjs",
+    "test:android-notifications": "node tests/android-notification-registration.mjs",
     "test:db": "node tests/database.mjs",
     "test:functions": "node tests/review-functions.mjs"
   },
