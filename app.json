@@ -49,7 +49,8 @@
               "host": "football-friends-seven.vercel.app"
             },
             {
-              "scheme": "footballfriends"
+              "scheme": "http",
+              "host": "football-friends-seven.vercel.app"
             }
           ],
           "category": [
