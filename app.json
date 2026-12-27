@@ -104,7 +104,11 @@
     "extra": {
       "router": {
         "origin": false
+      },
+      "eas": {
+        "projectId": "ef983cef-766c-42f2-8375-8a8305fa62dd"
       }
-    }
+    },
+    "owner": "andu97"
   }
 }
